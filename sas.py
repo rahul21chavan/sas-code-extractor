@@ -27,7 +27,7 @@ def extract_sas_blocks_from_file(file_path, main_output_json):
             content = file.read()
     except Exception as e:
         print(f"Error reading the file: {e}")
-        return
+        return None
 
     # Find and store the entire macro block (starting with %macro and ending with %mend)
     macro_matches = re.findall(macro_pattern, content, re.DOTALL)
@@ -56,10 +56,13 @@ def extract_sas_blocks_from_file(file_path, main_output_json):
     except Exception as e:
         print(f"Error writing to the output file: {e}")
 
-# Usage:
-# Replace with the path or link to your SAS script file
-sas_script_link = "/path/to/your/sas_script.sas"  # Replace with your actual SAS file path
-main_output_file = "/path/to/your/main_output_file.json"  # Main JSON for non-macro SAS blocks
+    return extracted_blocks
 
-# Extract SAS blocks from the provided script and save to JSON
-extract_sas_blocks_from_file(sas_script_link, main_output_file)
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Split a SAS program into PROC/DATA/macro blocks and save them as JSON.")
+    parser.add_argument("sas_file", help="Path to the .sas file to read")
+    parser.add_argument("output_json", help="Path of the JSON file to write (macros are saved next to it)")
+    args = parser.parse_args()
+    extract_sas_blocks_from_file(args.sas_file, args.output_json)
